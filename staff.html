@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAFF Dashboard - Task-KPI System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <a href="index.html" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Về trang chính
+                    </a>
+                    <h1 class="logo">
+                        <i class="fas fa-user"></i>
+                        STAFF Dashboard
+                    </h1>
+                </div>
+                <div class="user-info" id="userInfo">
+                    <span id="userName">Chưa đăng nhập</span>
+                    <span id="userRole" class="role-badge">STAFF</span>
+                    <button id="logoutBtn" class="btn btn-secondary">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <div class="container">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h2>Chào mừng, <span id="staffUserName"></span>!</h2>
+                <p>Đây là trang quản lý công việc và KPI cá nhân của bạn.</p>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- My Tasks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-check"></i> Công việc của tôi</h3>
+                        <button class="btn btn-sm btn-primary" onclick="loadMyTasks()">
+                            <i class="fas fa-refresh"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search Section -->
+                        <div class="search-section">
+                            <div class="search-form">
+                                <div class="search-row">
+                                    <input type="text" id="taskKeyword" placeholder="Tìm kiếm theo tiêu đề..." class="form-control">
+                                    <select id="taskStatus" class="form-control">
+                                        <option value="">Tất cả trạng thái</option>
+                                        <option value="TODO">Chờ thực hiện</option>
+                                        <option value="IN_PROGRESS">Đang thực hiện</option>
+                                        <option value="DONE">Hoàn thành</option>
+                                    </select>
+                                    <select id="taskPriority" class="form-control">
+                                        <option value="">Tất cả độ ưu tiên</option>
+                                        <option value="LOW">Thấp</option>
+                                        <option value="MEDIUM">Trung bình</option>
+                                        <option value="HIGH">Cao</option>
+                                    </select>
+                                </div>
+                                <div class="search-row">
+                                    <select id="taskSortBy" class="form-control">
+                                        <option value="">Sắp xếp theo</option>
+                                        <option value="createdAt">Ngày tạo</option>
+                                        <option value="deadline">Hạn chót</option>
+                                        <option value="priority">Độ ưu tiên</option>
+                                        <option value="status">Trạng thái</option>
+                                    </select>
+                                    <select id="taskSortDirection" class="form-control">
+                                        <option value="DESC">Giảm dần</option>
+                                        <option value="ASC">Tăng dần</option>
+                                    </select>
+                                    <button class="btn btn-primary" onclick="searchMyTasks()">
+                                        <i class="fas fa-search"></i> Tìm kiếm
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="clearSearch()">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="myTasksList" class="task-list">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My KPI -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> KPI của tôi</h3>
+                        <div class="kpi-controls">
+                            <input type="month" id="kpiMonth" class="form-control" placeholder="Chọn tháng (MM-YYYY)">
+                            <button class="btn btn-sm btn-primary" onclick="loadMyKpi()">
+                                <i class="fas fa-refresh"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="myKpiData" class="kpi-data">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI History -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Lịch sử KPI</h3>
+                        <button class="btn btn-sm btn-primary" onclick="loadKpiHistory()">
+                            <i class="fas fa-refresh"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="kpiHistoryList" class="kpi-history">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bolt"></i> Thao tác nhanh</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" onclick="loadMyTasks()">
+                                <i class="fas fa-list"></i> Xem công việc
+                            </button>
+                            <button class="btn btn-secondary" onclick="loadMyKpi()">
+                                <i class="fas fa-chart-line"></i> Xem KPI
+                            </button>
+                            <button class="btn btn-secondary" onclick="loadKpiHistory()">
+                                <i class="fas fa-history"></i> Lịch sử
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Status Update Modal -->
+    <div id="taskModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cập nhật trạng thái công việc</h3>
+                <span class="close" onclick="closeTaskModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="updateTaskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Tiêu đề:</label>
+                        <input type="text" id="modalTaskTitle" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="modalTaskStatus">Trạng thái mới:</label>
+                        <select id="modalTaskStatus" name="status" required>
+                            <option value="TODO">Chờ thực hiện</option>
+                            <option value="IN_PROGRESS">Đang thực hiện</option>
+                            <option value="DONE">Hoàn thành</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cập nhật
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task History Modal -->
+    <div id="taskHistoryModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Lịch sử thay đổi công việc</h3>
+                <span class="close" onclick="closeTaskHistoryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="taskHistoryTitle" class="history-title"></div>
+                <div id="taskHistoryList" class="task-history-list">
+                    <div class="loading">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang xử lý...</p>
+        </div>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="staff.js"></script>
+</body>
+</html> 

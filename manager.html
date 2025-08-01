@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANAGER Dashboard - Task-KPI System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <a href="index.html" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Về trang chính
+                    </a>
+                    <h1 class="logo">
+                        <i class="fas fa-users"></i>
+                        MANAGER Dashboard
+                    </h1>
+                </div>
+                <div class="user-info" id="userInfo">
+                    <span id="userName">Chưa đăng nhập</span>
+                    <span id="userRole" class="role-badge">MANAGER</span>
+                    <button id="logoutBtn" class="btn btn-secondary">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <div class="container">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <h2>Chào mừng, <span id="managerUserName"></span>!</h2>
+                <p>Đây là trang quản lý nhóm và phân công công việc của bạn.</p>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- My Team -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users"></i> Nhóm của tôi</h3>
+                        <div class="team-actions">
+                            <button class="btn btn-sm btn-success" onclick="showAddMemberModal()">
+                                <i class="fas fa-user-plus"></i> Thêm thành viên
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="loadMyTeam()">
+                                <i class="fas fa-refresh"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="myTeamData" class="team-data">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Task -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus"></i> Tạo công việc mới</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="createTaskForm" class="task-form">
+                            <div class="form-group">
+                                <label for="taskTitle">Tiêu đề: <span class="required">*</span></label>
+                                <input type="text" id="taskTitle" name="title" required maxlength="200" placeholder="Nhập tiêu đề công việc">
+                                <small class="form-help">Tối đa 200 ký tự</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskDescription">Mô tả:</label>
+                                <textarea id="taskDescription" name="description" rows="3" maxlength="1000" placeholder="Nhập mô tả công việc (tùy chọn)"></textarea>
+                                <small class="form-help">Tối đa 1000 ký tự</small>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="taskAssignee">Người được giao: <span class="required">*</span></label>
+                                    <select id="taskAssignee" name="assigneeId" required>
+                                        <option value="">Chọn thành viên...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="taskPriority">Độ ưu tiên:</label>
+                                    <select id="taskPriority" name="priority">
+                                        <option value="LOW">Thấp</option>
+                                        <option value="MEDIUM" selected>Trung bình</option>
+                                        <option value="HIGH">Cao</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskDeadline">Deadline:</label>
+                                <input type="datetime-local" id="taskDeadline" name="deadline" min="">
+                                <small class="form-help">Chọn thời gian trong tương lai (tùy chọn)</small>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Tạo công việc
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i> Làm mới
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+
+                <!-- Team Tasks -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Công việc nhóm</h3>
+                        <button class="btn btn-sm btn-primary" onclick="loadTeamTasks()">
+                            <i class="fas fa-refresh"></i> Làm mới
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Search Section -->
+                        <div class="search-section">
+                            <div class="search-form">
+                                <div class="search-row">
+                                    <input type="text" id="teamTaskKeyword" placeholder="Tìm kiếm theo tiêu đề..." class="form-control">
+                                    <select id="teamTaskStatus" class="form-control">
+                                        <option value="">Tất cả trạng thái</option>
+                                        <option value="TODO">Chờ thực hiện</option>
+                                        <option value="IN_PROGRESS">Đang thực hiện</option>
+                                        <option value="DONE">Hoàn thành</option>
+                                    </select>
+                                    <select id="teamTaskPriority" class="form-control">
+                                        <option value="">Tất cả độ ưu tiên</option>
+                                        <option value="LOW">Thấp</option>
+                                        <option value="MEDIUM">Trung bình</option>
+                                        <option value="HIGH">Cao</option>
+                                    </select>
+                                </div>
+                                <div class="search-row">
+                                    <select id="teamTaskAssignee" class="form-control">
+                                        <option value="">Tất cả thành viên</option>
+                                    </select>
+                                    <select id="teamTaskSortBy" class="form-control">
+                                        <option value="">Sắp xếp theo</option>
+                                        <option value="createdAt">Ngày tạo</option>
+                                        <option value="deadline">Hạn chót</option>
+                                        <option value="priority">Độ ưu tiên</option>
+                                        <option value="status">Trạng thái</option>
+                                    </select>
+                                    <select id="teamTaskSortDirection" class="form-control">
+                                        <option value="DESC">Giảm dần</option>
+                                        <option value="ASC">Tăng dần</option>
+                                    </select>
+                                    <button class="btn btn-primary" onclick="searchTeamTasks()">
+                                        <i class="fas fa-search"></i> Tìm kiếm
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="clearTeamSearch()">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="teamTasksList" class="task-list">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task Report -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-bar"></i> Báo cáo công việc</h3>
+                        <div class="report-controls">
+                            <input type="month" id="reportMonth" class="form-control" placeholder="Chọn tháng (MM-YYYY)">
+                            <button class="btn btn-sm btn-primary" onclick="loadTaskReport()">
+                                <i class="fas fa-refresh"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="taskReportData" class="report-data">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team KPI -->
+                <div class="card kpi-wide">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> KPI Nhóm</h3>
+                        <div class="kpi-controls">
+                            <input type="month" id="teamKpiMonth" class="form-control" placeholder="Chọn tháng (MM-YYYY)">
+                            <button class="btn btn-sm btn-primary" onclick="loadTeamKpi()">
+                                <i class="fas fa-refresh"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="teamKpiData" class="kpi-data">
+                            <div class="loading">Đang tải...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Edit Modal -->
+    <div id="taskEditModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chỉnh sửa công việc</h3>
+                <span class="close" onclick="closeTaskEditModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editTaskForm" class="task-form">
+                    <div class="form-group">
+                        <label for="editTaskTitle">Tiêu đề: <span class="required">*</span></label>
+                        <input type="text" id="editTaskTitle" name="title" required maxlength="200" placeholder="Nhập tiêu đề công việc">
+                        <small class="form-help">Tối đa 200 ký tự</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTaskDescription">Mô tả:</label>
+                        <textarea id="editTaskDescription" name="description" rows="3" maxlength="1000" placeholder="Nhập mô tả công việc (tùy chọn)"></textarea>
+                        <small class="form-help">Tối đa 1000 ký tự</small>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editTaskAssignee">Người được giao: <span class="required">*</span></label>
+                            <select id="editTaskAssignee" name="assigneeId" required>
+                                <option value="">Chọn thành viên...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTaskPriority">Độ ưu tiên:</label>
+                            <select id="editTaskPriority" name="priority">
+                                <option value="LOW">Thấp</option>
+                                <option value="MEDIUM">Trung bình</option>
+                                <option value="HIGH">Cao</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editTaskStatus">Trạng thái:</label>
+                            <select id="editTaskStatus" name="status">
+                                <option value="TODO">Chờ thực hiện</option>
+                                <option value="IN_PROGRESS">Đang thực hiện</option>
+                                <option value="DONE">Hoàn thành</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTaskDeadline">Deadline:</label>
+                            <input type="datetime-local" id="editTaskDeadline" name="deadline">
+                            <small class="form-help">Chọn thời gian trong tương lai (tùy chọn)</small>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cập nhật
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeTaskEditModal()">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task History Modal -->
+    <div id="taskHistoryModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Lịch sử thay đổi công việc</h3>
+                <span class="close" onclick="closeTaskHistoryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="taskHistoryTitle" class="history-title"></div>
+                <div id="taskHistoryList" class="task-history-list">
+                    <div class="loading">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Thêm thành viên vào nhóm</h3>
+                <span class="close" onclick="closeAddMemberModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addMemberForm" class="team-form">
+                    <div class="form-group">
+                        <label for="memberUserSelect">Chọn thành viên:</label>
+                        <select id="memberUserSelect" name="memberId" required>
+                            <option value="">Chọn thành viên...</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> Thêm thành viên
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeAddMemberModal()">
+                            <i class="fas fa-times"></i> Hủy
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang xử lý...</p>
+        </div>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="manager.js"></script>
+</body>
+</html> 

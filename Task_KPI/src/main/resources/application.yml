@@ -1,0 +1,36 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /Task_KPI
+    session:
+      cookie:
+        secure: true
+        http-only: true
+        same-site: strict
+
+spring:
+  application:
+    name: Task_KPI
+  datasource:
+    url: "jdbc:mysql://localhost:3306/Task_KPI"
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.MySQL8Dialect
+    properties:
+      hibernate:
+        format_sql: true
+jwt:
+  signerKey: ${JWT_SIGNER_KEY}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

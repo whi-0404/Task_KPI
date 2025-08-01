@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task-KPI Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-tasks"></i>
+                    Task-KPI System
+                </h1>
+                <div class="user-info" id="userInfo">
+                    <span id="userName">Chưa đăng nhập</span>
+                    <span id="userRole" class="role-badge"></span>
+                    <button id="logoutBtn" class="btn btn-secondary" style="display: none;">
+                        <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Auth Section -->
+    <section id="authSection" class="auth-section">
+        <div class="container">
+            <div class="auth-container">
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">
+                        <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                    </button>
+                    <button class="auth-tab" data-tab="register">
+                        <i class="fas fa-user-plus"></i> Đăng ký
+                    </button>
+                </div>
+
+                <!-- Login Section -->
+                <div id="loginSection" class="auth-content active">
+                    <div class="auth-card">
+                        <h2><i class="fas fa-sign-in-alt"></i> Đăng nhập</h2>
+                        <div class="auth-info">
+                            <p><i class="fas fa-info-circle"></i> Sau khi đăng nhập, hệ thống sẽ tự động chuyển đến trang phù hợp với role của bạn.</p>
+                        </div>
+                        <form id="loginForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="loginEmail">Email:</label>
+                                <input type="email" id="loginEmail" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">Mật khẩu:</label>
+                                <input type="password" id="loginPassword" name="password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                            </button>
+                        </form>
+                        <div id="loginError" class="error-message"></div>
+                    </div>
+                </div>
+
+                <!-- Registration Section -->
+                <div id="registerSection" class="auth-content">
+                    <div class="auth-card">
+                        <h2><i class="fas fa-user-plus"></i> Đăng ký tài khoản</h2>
+                        <div class="auth-info">
+                            <p><i class="fas fa-info-circle"></i> Chọn loại tài khoản bạn muốn đăng ký và điền thông tin bên dưới.</p>
+                        </div>
+                        
+                        <!-- Registration Tabs -->
+                        <div class="register-tabs">
+                            <button class="register-tab active" data-role="admin">
+                                <i class="fas fa-shield-alt"></i> ADMIN
+                            </button>
+                            <button class="register-tab" data-role="manager">
+                                <i class="fas fa-users"></i> MANAGER
+                            </button>
+                            <button class="register-tab" data-role="staff">
+                                <i class="fas fa-user"></i> STAFF
+                            </button>
+                        </div>
+
+                        <form id="registerForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="registerEmail">Email:</label>
+                                <input type="email" id="registerEmail" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerPassword">Mật khẩu:</label>
+                                <input type="password" id="registerPassword" name="password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerFirstName">Tên:</label>
+                                <input type="text" id="registerFirstName" name="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerLastName">Họ:</label>
+                                <input type="text" id="registerLastName" name="lastName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="registerRole">Vai trò:</label>
+                                <select id="registerRole" name="role" required>
+                                    <option value="">Chọn vai trò</option>
+                                    <option value="admin">ADMIN</option>
+                                    <option value="manager">MANAGER</option>
+                                    <option value="staff">STAFF</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i> Đăng ký
+                            </button>
+                        </form>
+                        <div id="registerError" class="error-message"></div>
+                        <div id="registerSuccess" class="success-message"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Selection -->
+    <main id="dashboardSelection" class="dashboard-selection" style="display: none;">
+        <div class="container">
+            <div class="selection-header">
+                <h2>Chào mừng, <span id="welcomeUserName"></span>!</h2>
+                <p>Hệ thống đã tự động chuyển bạn đến trang phù hợp. Bạn cũng có thể chọn trang khác nếu muốn:</p>
+            </div>
+            
+            <div class="role-cards">
+                <!-- STAFF Card -->
+                <div class="role-card" onclick="navigateToRole('staff')">
+                    <div class="role-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3>STAFF Dashboard</h3>
+                    <p>Quản lý công việc cá nhân và KPI</p>
+                    <ul>
+                        <li><i class="fas fa-list-check"></i> Xem công việc của mình</li>
+                        <li><i class="fas fa-chart-line"></i> Theo dõi KPI cá nhân</li>
+                        <li><i class="fas fa-history"></i> Lịch sử KPI</li>
+                        <li><i class="fas fa-edit"></i> Cập nhật trạng thái công việc</li>
+                    </ul>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Vào trang STAFF
+                    </button>
+                </div>
+
+                <!-- MANAGER Card -->
+                <div class="role-card" onclick="navigateToRole('manager')">
+                    <div class="role-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>MANAGER Dashboard</h3>
+                    <p>Quản lý nhóm và phân công công việc</p>
+                    <ul>
+                        <li><i class="fas fa-users"></i> Quản lý nhóm</li>
+                        <li><i class="fas fa-plus"></i> Tạo công việc mới</li>
+                        <li><i class="fas fa-chart-bar"></i> Báo cáo công việc</li>
+                        <li><i class="fas fa-chart-pie"></i> KPI nhóm</li>
+                    </ul>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Vào trang MANAGER
+                    </button>
+                </div>
+
+                <!-- ADMIN Card -->
+                <div class="role-card" onclick="navigateToRole('admin')">
+                    <div class="role-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>ADMIN Dashboard</h3>
+                    <p>Quản lý toàn bộ hệ thống</p>
+                    <ul>
+                        <li><i class="fas fa-user-cog"></i> Quản lý người dùng</li>
+                        <li><i class="fas fa-cogs"></i> Cấu hình hệ thống</li>
+                        <li><i class="fas fa-database"></i> Quản lý dữ liệu</li>
+                        <li><i class="fas fa-chart-area"></i> Báo cáo tổng quan</li>
+                    </ul>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Vào trang ADMIN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Đang xử lý...</p>
+        </div>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
